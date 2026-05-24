@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+.env
+
+emsi_data_vault/emsi_posts_vault.sqlite
+emsi_data_vault/emsi_posts_vault.sqlite-shm
+emsi_data_vault/emsi_posts_vault.sqlite-wal
+emsi_data_vault/raw/emsi_posts_all.jsonl

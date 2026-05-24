@@ -1,0 +1,587 @@
+{
+  "started": "2026-05-23T14:49:29",
+  "finished": "2026-05-23T15:15:39",
+  "channels_total": 117,
+  "text_channels": 96,
+  "requests": 3479,
+  "unique_posts_seen": 166709,
+  "new_posts_written": 166709,
+  "channel_stats": {
+    "60": {
+      "name": "❓Aşko Bi Baksana",
+      "pages": 19,
+      "posts": 886,
+      "message": ""
+    },
+    "61": {
+      "name": "🐦 Emsi Tweet ",
+      "pages": 852,
+      "posts": 42535,
+      "message": ""
+    },
+    "63": {
+      "name": "🤝 Yardımlaşma",
+      "pages": 51,
+      "posts": 2461,
+      "message": ""
+    },
+    "1112": {
+      "name": "Sevgili Günlük",
+      "pages": 5,
+      "posts": 151,
+      "message": ""
+    },
+    "12424": {
+      "name": "Kafamda deli sorular",
+      "pages": 9,
+      "posts": 358,
+      "message": ""
+    },
+    "4014": {
+      "name": "👀 İlk izlenimlerimiz",
+      "pages": 8,
+      "posts": 302,
+      "message": ""
+    },
+    "15162": {
+      "name": "Haberiniz Olsun",
+      "pages": 8,
+      "posts": 339,
+      "message": ""
+    },
+    "15165": {
+      "name": "Üsttekine bir sıfat ver",
+      "pages": 92,
+      "posts": 4505,
+      "message": ""
+    },
+    "15166": {
+      "name": "Kendini Tanıt/Hatırlat ",
+      "pages": 2,
+      "posts": 41,
+      "message": ""
+    },
+    "15167": {
+      "name": "Günün şarkısı ",
+      "pages": 30,
+      "posts": 1416,
+      "message": ""
+    },
+    "15168": {
+      "name": "Günün anketi ",
+      "pages": 8,
+      "posts": 311,
+      "message": ""
+    },
+    "23411": {
+      "name": "Emsi Kamp'üsü",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "22": {
+      "name": "SIK KULLANILANLAR",
+      "pages": 2,
+      "posts": 2,
+      "message": ""
+    },
+    "2538": {
+      "name": "🧩 Kulüplerimiz",
+      "pages": 2,
+      "posts": 20,
+      "message": ""
+    },
+    "17716": {
+      "name": "ORYANTASYON ",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "17714": {
+      "name": "ORTAK ALANLARIMIZ",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "64": {
+      "name": "ŞEHİRLERİMİZ",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "12374": {
+      "name": "💼 Emsi Kariyer",
+      "pages": 7,
+      "posts": 297,
+      "message": ""
+    },
+    "12423": {
+      "name": "🧠 Birlikte üretelim",
+      "pages": 3,
+      "posts": 59,
+      "message": ""
+    },
+    "15160": {
+      "name": "EMSİ SÖZLÜK",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "1081": {
+      "name": "📝 Etkinlik Değerlendirme",
+      "pages": 18,
+      "posts": 847,
+      "message": ""
+    },
+    "9611": {
+      "name": "📷 Etkinlik Fotoğrafları",
+      "pages": 4,
+      "posts": 110,
+      "message": ""
+    },
+    "1108": {
+      "name": "Diğer",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "22916": {
+      "name": "Oryantasyon Hedeflerim",
+      "pages": 2,
+      "posts": 22,
+      "message": ""
+    },
+    "65": {
+      "name": "İstanbul",
+      "pages": 278,
+      "posts": 13832,
+      "message": ""
+    },
+    "19514": {
+      "name": "🍽️ Birlikte Yiyelim",
+      "pages": 3,
+      "posts": 65,
+      "message": ""
+    },
+    "21828": {
+      "name": "Oryantasyon Goygoy",
+      "pages": 80,
+      "posts": 3903,
+      "message": ""
+    },
+    "66": {
+      "name": "İzmir",
+      "pages": 761,
+      "posts": 37985,
+      "message": ""
+    },
+    "67": {
+      "name": "Ankara",
+      "pages": 348,
+      "posts": 17333,
+      "message": ""
+    },
+    "2750": {
+      "name": "Ekiplerimiz ve Kurullarımız",
+      "pages": 2,
+      "posts": 11,
+      "message": ""
+    },
+    "15448": {
+      "name": "Maskeli Balo Bileti",
+      "pages": 2,
+      "posts": 1,
+      "message": ""
+    },
+    "68": {
+      "name": "Kocaeli",
+      "pages": 102,
+      "posts": 5015,
+      "message": ""
+    },
+    "15471": {
+      "name": "Tüm Formlar",
+      "pages": 2,
+      "posts": 4,
+      "message": ""
+    },
+    "69": {
+      "name": "Diğer Şehirler",
+      "pages": 14,
+      "posts": 641,
+      "message": ""
+    },
+    "10791": {
+      "name": "Bilgilendirme",
+      "pages": 2,
+      "posts": 5,
+      "message": ""
+    },
+    "10794": {
+      "name": "Etkinlikler",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "1109": {
+      "name": "Kendi Kanalını Aç",
+      "pages": 4,
+      "posts": 124,
+      "message": ""
+    },
+    "1110": {
+      "name": "Goygoy",
+      "pages": 437,
+      "posts": 21800,
+      "message": ""
+    },
+    "2749": {
+      "name": "🪞 Seni Tanıyalım",
+      "pages": 36,
+      "posts": 1709,
+      "message": ""
+    },
+    "8521": {
+      "name": "📍Birlikte Gidelim",
+      "pages": 41,
+      "posts": 1979,
+      "message": ""
+    },
+    "10792": {
+      "name": "Malzeme Dostluğu",
+      "pages": 2,
+      "posts": 36,
+      "message": ""
+    },
+    "10793": {
+      "name": "Kamp Hakkında Sorularımız",
+      "pages": 2,
+      "posts": 43,
+      "message": ""
+    },
+    "10795": {
+      "name": "Yol Arkadaşlığı ",
+      "pages": 2,
+      "posts": 41,
+      "message": ""
+    },
+    "12087": {
+      "name": "Final Ulaşım",
+      "pages": 2,
+      "posts": 1,
+      "message": ""
+    },
+    "12088": {
+      "name": "Yol Arkadaşlığı",
+      "pages": 2,
+      "posts": 13,
+      "message": ""
+    },
+    "12089": {
+      "name": "Tribün Önerileri",
+      "pages": 2,
+      "posts": 30,
+      "message": ""
+    },
+    "12090": {
+      "name": "Kutsal Çarşamba",
+      "pages": 2,
+      "posts": 2,
+      "message": ""
+    },
+    "15225": {
+      "name": "Bir kelimeyle bugün",
+      "pages": 32,
+      "posts": 1521,
+      "message": ""
+    },
+    "15287": {
+      "name": "Üsttekine iltifat et ",
+      "pages": 7,
+      "posts": 283,
+      "message": ""
+    },
+    "15449": {
+      "name": "Kızlar ne giycez? 👀",
+      "pages": 2,
+      "posts": 8,
+      "message": ""
+    },
+    "15450": {
+      "name": "Maskesini bulamayanlar için maske satılan yerler:",
+      "pages": 2,
+      "posts": 9,
+      "message": ""
+    },
+    "15452": {
+      "name": "Askıda bilet",
+      "pages": 2,
+      "posts": 1,
+      "message": ""
+    },
+    "15781": {
+      "name": "Alttakine soru sor",
+      "pages": 8,
+      "posts": 336,
+      "message": ""
+    },
+    "15830": {
+      "name": "Kerak edene olayın detayı ",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "16255": {
+      "name": "Capsler",
+      "pages": 7,
+      "posts": 285,
+      "message": ""
+    },
+    "16884": {
+      "name": "Balo gelişmeleri",
+      "pages": 2,
+      "posts": 3,
+      "message": ""
+    },
+    "16885": {
+      "name": "Biletler",
+      "pages": 2,
+      "posts": 2,
+      "message": ""
+    },
+    "16887": {
+      "name": "Balo davetli kontenjanı ",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "16888": {
+      "name": "Yılın Enleri Adayları ",
+      "pages": 2,
+      "posts": 11,
+      "message": ""
+    },
+    "16890": {
+      "name": "Geçmiş Balo Fotoğrafları ",
+      "pages": 2,
+      "posts": 45,
+      "message": ""
+    },
+    "16891": {
+      "name": "Baloda ne giysek?",
+      "pages": 2,
+      "posts": 33,
+      "message": ""
+    },
+    "16894": {
+      "name": "Balo Hakkında Sorularımız",
+      "pages": 2,
+      "posts": 9,
+      "message": ""
+    },
+    "16938": {
+      "name": "Askıda bilet ",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "16947": {
+      "name": "Ben ben ben ",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "17137": {
+      "name": ".",
+      "pages": 1,
+      "posts": 0,
+      "message": ""
+    },
+    "17277": {
+      "name": "Baloya Birlikte Gidelim",
+      "pages": 2,
+      "posts": 13,
+      "message": ""
+    },
+    "17426": {
+      "name": "Çektiğiniz fotoğraflar",
+      "pages": 12,
+      "posts": 539,
+      "message": ""
+    },
+    "17717": {
+      "name": "💡Etkinlik Fikirleri",
+      "pages": 4,
+      "posts": 102,
+      "message": ""
+    },
+    "18425": {
+      "name": "Oryantasyon Kaynaşma",
+      "pages": 2,
+      "posts": 7,
+      "message": ""
+    },
+    "20107": {
+      "name": "Sağlıklı yaşam ve beslenme",
+      "pages": 8,
+      "posts": 345,
+      "message": ""
+    },
+    "20259": {
+      "name": "Çağrışımlar Şelalesi",
+      "pages": 49,
+      "posts": 2361,
+      "message": ""
+    },
+    "20520": {
+      "name": "Emsi Astro",
+      "pages": 5,
+      "posts": 194,
+      "message": ""
+    },
+    "20716": {
+      "name": "Üsttekine lakap tak ",
+      "pages": 7,
+      "posts": 299,
+      "message": ""
+    },
+    "20799": {
+      "name": "Üstteki hangi emoji",
+      "pages": 14,
+      "posts": 632,
+      "message": ""
+    },
+    "21709": {
+      "name": "Favori Youtube Kanalın?",
+      "pages": 2,
+      "posts": 46,
+      "message": ""
+    },
+    "21790": {
+      "name": "🏆 Çeteler Yarışıyor",
+      "pages": 2,
+      "posts": 11,
+      "message": ""
+    },
+    "23412": {
+      "name": "Kamp duyuruları",
+      "pages": 2,
+      "posts": 11,
+      "message": ""
+    },
+    "23413": {
+      "name": "⁠  ⁠⁠Kamp Etkinlikleri",
+      "pages": 2,
+      "posts": 17,
+      "message": ""
+    },
+    "23414": {
+      "name": "Kamp hakkında sorular",
+      "pages": 2,
+      "posts": 27,
+      "message": ""
+    },
+    "23415": {
+      "name": "Malzeme dostluğu",
+      "pages": 2,
+      "posts": 14,
+      "message": ""
+    },
+    "23475": {
+      "name": "Mekan önerileri ",
+      "pages": 2,
+      "posts": 19,
+      "message": ""
+    },
+    "23589": {
+      "name": "Kampta çok işine yarar",
+      "pages": 2,
+      "posts": 20,
+      "message": ""
+    },
+    "23635": {
+      "name": "Bavyera Krallığı ",
+      "pages": 2,
+      "posts": 46,
+      "message": ""
+    },
+    "23688": {
+      "name": "Başlamak istediğin bir hobi",
+      "pages": 2,
+      "posts": 22,
+      "message": ""
+    },
+    "23757": {
+      "name": "Sevmediğiniz yemekler",
+      "pages": 2,
+      "posts": 27,
+      "message": ""
+    },
+    "23811": {
+      "name": "Podyumda kimi görmek istersiniz? ",
+      "pages": 2,
+      "posts": 35,
+      "message": ""
+    },
+    "23857": {
+      "name": "Sanat eserlerimiz ",
+      "pages": 2,
+      "posts": 10,
+      "message": ""
+    },
+    "23858": {
+      "name": "Yapay Zeka eserlerimiz ",
+      "pages": 2,
+      "posts": 16,
+      "message": ""
+    },
+    "23921": {
+      "name": "instagram şipşak özelliği ",
+      "pages": 2,
+      "posts": 12,
+      "message": ""
+    },
+    "23922": {
+      "name": "Fenerbahçe Başkanlık Seçimi ",
+      "pages": 2,
+      "posts": 8,
+      "message": ""
+    },
+    "23923": {
+      "name": "Bugün sağlığın için ne yaptın? ",
+      "pages": 2,
+      "posts": 18,
+      "message": ""
+    },
+    "23925": {
+      "name": "Hangi Hogwarts evine aitsin?",
+      "pages": 2,
+      "posts": 8,
+      "message": ""
+    },
+    "23930": {
+      "name": "Hangi Game Of Thrones hanesi? ",
+      "pages": 2,
+      "posts": 29,
+      "message": ""
+    },
+    "23957": {
+      "name": "CHP'de neler oluyor? ",
+      "pages": 2,
+      "posts": 10,
+      "message": ""
+    },
+    "24001": {
+      "name": "Yol Arkadaşlığı",
+      "pages": 2,
+      "posts": 12,
+      "message": ""
+    },
+    "24004": {
+      "name": "Fobilerimiz ",
+      "pages": 2,
+      "posts": 18,
+      "message": ""
+    }
+  }
+}
