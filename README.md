@@ -9,6 +9,31 @@ Bu repo EMSI veri kasasi, rapor ciktilari ve bunlari yeniden uretmeye yarayan ya
 - `tools/`: Data vault ve rapor uretim scriptleri.
 - `emsi_go_api/`: PostgreSQL migration, vault import ve telemetry API baslangic servisi.
 
+## EMSI API token (yerel makine)
+
+EMSI API tokeni repoda tutulmaz. Bu makinede, sadece kullanıcının okuyabileceği
+şekilde aşağıdaki dosyada saklanır:
+
+```text
+/private/tmp/emsi_api_token
+```
+
+Dosya izinlerini doğrulamak için:
+
+```sh
+stat -f '%Sp %N' /private/tmp/emsi_api_token
+```
+
+Mevcut zsh oturumuna yüklemek için:
+
+```sh
+export EMSI_API_TOKEN="$(< /private/tmp/emsi_api_token)"
+```
+
+Token değerini, kullanıcı adını veya parolayı repoya, commitlere, loglara ya da
+rapor çıktılarının içine yazmayın. Dosya yoksa EMSI login akışıyla yeni token
+alın ve yine bu konumda `chmod 600` ile saklayın.
+
 ## Buyuk Dosyalar
 
 GitHub normal git push'ta tek dosya icin 100 MB limit uyguladigi icin su yerel dosyalar bu upload paketine konmadi:

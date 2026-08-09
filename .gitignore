@@ -3,6 +3,11 @@ __pycache__/
 *.pyc
 .env
 
+# Local EMSI credentials; never commit token files.
+emsi_api_token
+.emsi_api_token
+*.token
+
 emsi_data_vault/emsi_posts_vault.sqlite
 emsi_data_vault/emsi_posts_vault.sqlite-shm
 emsi_data_vault/emsi_posts_vault.sqlite-wal
