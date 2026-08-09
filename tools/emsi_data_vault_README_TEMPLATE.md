@@ -2,6 +2,8 @@
 
 Bu klasör, EMSI içindeki erişilebilir post arşivinin ham ve raporlamaya hazır yerel kopyasıdır. Amaç iki şeyi birlikte sağlamak: hiçbir ham veriyi kaybetmeden saklamak ve rapor üretirken hızlı sorgulanabilir bir model sunmak.
 
+Vault build'i profil API arşivi verildiğinde profil kayıtlarını da SQLite Data Vault'a işler. Profil arşivi doğrudan tanımlayıcı alanlar içerdiğinden SQLite ve ham profil dosyası yerelde 600 izinleriyle tutulmalıdır.
+
 ## Dosyalar
 
 - `emsi_posts_vault.sqlite`: Ana SQLite veritabanı. Ham tablolar, Data Vault 2.0 tarzı hub/link/satellite tabloları ve raporlama view'ları içerir.
@@ -9,6 +11,7 @@ Bu klasör, EMSI içindeki erişilebilir post arşivinin ham ve raporlamaya haz�
 - `raw/emsi_posts_all.jsonl.gz`: Ham post export'unun sıkıştırılmış kopyası.
 - `raw/emsi_channels_full.json`: Kanal listesinin ham API yanıtı.
 - `raw/emsi_crawl_summary.json`: Crawl özeti.
+- `raw/emsi_profiles_all.jsonl.gz`: Orijinal `/User/get-user-info` profil yanıtlarının kayıpsız, sıkıştırılmış kopyası. İletişim alanları içerdiği için dosya 600 izinleriyle tutulur.
 - `exports/*.csv`: En sık kullanılacak view'ların CSV export'ları.
 - `manifest.json`: Vault build sayıları ve build zamanı.
 
@@ -17,13 +20,13 @@ Bu klasör, EMSI içindeki erişilebilir post arşivinin ham ve raporlamaya haz�
 SQLite ile aç:
 
 ```sh
-sqlite3 /Users/marlonjd/Developer/mobile/emsi_swift/emsi_data_vault/emsi_posts_vault.sqlite
+sqlite3 emsi_data_vault/emsi_posts_vault.sqlite
 ```
 
 Tek sorgu çalıştır:
 
 ```sh
-sqlite3 /Users/marlonjd/Developer/mobile/emsi_swift/emsi_data_vault/emsi_posts_vault.sqlite \
+sqlite3 emsi_data_vault/emsi_posts_vault.sqlite \
   "select count(*) from v_posts_flat;"
 ```
 
@@ -57,6 +60,8 @@ GUI ile açmak için `emsi_posts_vault.sqlite` dosyasını DB Browser for SQLite
 
 `v_posts_with_mentions`: Post metni + mention edilen kullanıcı/kanal/etkinlik adları.
 
+`v_user_profiles`: Orijinal profil API’sinden alınan son profil satellite kaydı. Ham iletişim alanları içerir; raporlamada erişimi kısıtlı tutulmalıdır.
+
 ## Ham ve Data Vault Tabloları
 
 Ham tablolar:
@@ -64,6 +69,7 @@ Ham tablolar:
 - `raw_posts`: API'den gelen postların normalize edilmiş kolonları ve `raw_json` ile kayıpsız ham hali.
 - `raw_channels`: Kanal listesinin normalize edilmiş kolonları ve `raw_json`.
 - `raw_crawl_summary`: Crawl metadatası.
+- `raw_user_profiles`: Profil API envelope'larının normalize edilmiş metadata'sı, `data_json` ve kayıpsız `raw_json` alanları.
 - `post_emojis`, `post_user_mentions`, `post_channel_mentions`, `post_event_mentions`: Post alt listeleri.
 
 Data Vault 2.0 tarzı tablolar:
@@ -71,6 +77,8 @@ Data Vault 2.0 tarzı tablolar:
 - Hubs: `hub_post`, `hub_user`, `hub_channel`, `hub_event`, `hub_emoji`.
 - Links: `link_post_author`, `link_post_channel`, `link_post_reply`, `link_post_user_mention`, `link_post_channel_mention`, `link_post_event_mention`, `link_post_emoji`.
 - Satellites: `sat_post_content`, `sat_user_profile`, `sat_channel_details`, `sat_event_details`, `sat_emoji_details`.
+
+`sat_user_profile`, API profil alanlarını (doğum günü, şehir, vocation, görünürlük bayrakları, iletişim alanları ve `raw_json`) hashdiff'li satellite kayıtları olarak saklar.
 
 Pratikte raporlar için önce view'ları kullan. Data Vault tabloları daha çok izlenebilirlik, ilişki modelleme ve sonradan yeni kaynak ekleme için var.
 
@@ -179,7 +187,7 @@ limit 50;
 Bir kelimeyi ham JSONL içinde hızlı ara:
 
 ```sh
-rg -i "iade|iptal|sorun|hata" /Users/marlonjd/Developer/mobile/emsi_swift/emsi_data_vault/raw/emsi_posts_all.jsonl
+rg -i "iade|iptal|sorun|hata" emsi_data_vault/raw/emsi_posts_all.jsonl
 ```
 
 ## CSV Export'ları
@@ -207,6 +215,7 @@ python3 tools/build_emsi_data_vault.py \
   --posts /path/to/posts.jsonl \
   --channels /path/to/channels.json \
   --crawl-summary /path/to/crawl_summary.json \
+  --profiles /path/to/emsi_profiles_all.jsonl.gz \
   --output /path/to/emsi_data_vault
 ```
 
@@ -215,6 +224,8 @@ python3 tools/build_emsi_data_vault.py \
 - Build edilen post sayısı: `{posts}`.
 - Kanal sayısı: `{channels}`.
 - Kullanıcı sayısı: `{users}`.
+- Profil snapshot sayısı: `{profiles}`.
+- Profil alanı sayısı: `{profile_fields}`.
 - Mention edilen etkinlik sayısı: `{events}`.
 - Emoji/reaction tipi sayısı: `{emojis}`.
 - Build zamanı: `{built_at}`.

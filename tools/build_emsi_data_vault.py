@@ -25,6 +25,7 @@ from typing import Any, Iterable
 DEFAULT_POSTS = Path("/private/tmp/emsi_posts_all.jsonl")
 DEFAULT_CHANNELS = Path("/private/tmp/emsi_channels_full.json")
 DEFAULT_CRAWL_SUMMARY = Path("/private/tmp/emsi_crawl_summary.json")
+DEFAULT_PROFILES = Path("emsi_data_vault/raw/emsi_profiles_all.jsonl.gz")
 DEFAULT_OUTPUT = Path("emsi_data_vault")
 
 
@@ -66,12 +67,28 @@ def bool_int(value: Any) -> int | None:
 
 
 def iter_jsonl(path: Path) -> Iterable[dict[str, Any]]:
-    with path.open("r", encoding="utf-8") as handle:
+    opener = gzip.open if path.suffix == ".gz" else path.open
+    with opener(path, "rt", encoding="utf-8") as handle:
         for line in handle:
             line = line.strip()
             if not line:
                 continue
             yield json.loads(line)
+
+
+def iter_profile_records(path: Path) -> Iterable[dict[str, Any]]:
+    opener = gzip.open if path.suffix == ".gz" else path.open
+    with opener(path, "rt", encoding="utf-8") as handle:
+        for line in handle:
+            line = line.strip()
+            if not line:
+                continue
+            yield json.loads(line)
+
+
+def copy_if_different(source: Path, target: Path) -> None:
+    if source.resolve() != target.resolve():
+        shutil.copy2(source, target)
 
 
 def flatten_channels(channels: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -112,10 +129,12 @@ def create_schema(conn: sqlite3.Connection) -> None:
         DROP VIEW IF EXISTS v_emoji_counts;
         DROP VIEW IF EXISTS v_posts_with_mentions;
         DROP VIEW IF EXISTS v_city_posts;
+        DROP VIEW IF EXISTS v_user_profiles;
 
         DROP TABLE IF EXISTS raw_posts;
         DROP TABLE IF EXISTS raw_channels;
         DROP TABLE IF EXISTS raw_crawl_summary;
+        DROP TABLE IF EXISTS raw_user_profiles;
         DROP TABLE IF EXISTS post_emojis;
         DROP TABLE IF EXISTS post_user_mentions;
         DROP TABLE IF EXISTS post_channel_mentions;
@@ -188,6 +207,20 @@ def create_schema(conn: sqlite3.Connection) -> None:
         CREATE TABLE raw_crawl_summary (
             key TEXT PRIMARY KEY,
             value TEXT
+        );
+
+        CREATE TABLE raw_user_profiles (
+            profile_id INTEGER NOT NULL,
+            fetched_at TEXT NOT NULL,
+            http_status INTEGER,
+            api_http_status INTEGER,
+            api_http_status_name TEXT,
+            response_code TEXT,
+            response_code_name TEXT,
+            message TEXT,
+            data_json TEXT NOT NULL,
+            raw_json TEXT NOT NULL,
+            PRIMARY KEY (profile_id, fetched_at)
         );
 
         CREATE TABLE post_emojis (
@@ -347,9 +380,27 @@ def create_schema(conn: sqlite3.Connection) -> None:
             user_hk TEXT NOT NULL,
             load_dts TEXT NOT NULL,
             hashdiff TEXT NOT NULL,
+            record_source TEXT NOT NULL,
             username TEXT,
+            name TEXT,
+            surname TEXT,
+            email TEXT,
+            phone TEXT,
+            birth_day TEXT,
+            city TEXT,
+            about TEXT,
+            horoscope TEXT,
+            vocation TEXT,
+            conversation_id TEXT,
+            roles_json TEXT,
+            is_blocked INTEGER,
+            show_birth_day INTEGER,
+            show_city INTEGER,
+            show_event INTEGER,
+            show_vocation INTEGER,
             user_name_color TEXT,
             picture_url TEXT,
+            raw_json TEXT NOT NULL,
             PRIMARY KEY (user_hk, hashdiff)
         );
 
@@ -458,6 +509,85 @@ def insert_channels(conn: sqlite3.Connection, channels_payload: dict[str, Any], 
         )
 
 
+def insert_profile(conn: sqlite3.Connection, record: dict[str, Any], load_dts: str) -> bool:
+    response = record.get("response") or {}
+    if not isinstance(response, dict):
+        return False
+    data = response.get("data") or {}
+    if not isinstance(data, dict):
+        return False
+
+    profile_id = int_or_none(data.get("id") or record.get("profileId"))
+    if profile_id is None:
+        return False
+
+    fetched_at = str(record.get("fetchedAt") or load_dts)
+    raw = json_text(record)
+    data_raw = json_text(data)
+    conn.execute(
+        """
+        INSERT OR REPLACE INTO raw_user_profiles VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            profile_id,
+            fetched_at,
+            int_or_none(record.get("httpStatus")),
+            int_or_none(response.get("httpStatusCode")),
+            response.get("httpStatusCodeName"),
+            None if response.get("responseCode") is None else str(response.get("responseCode")),
+            response.get("responseCodeName"),
+            response.get("message"),
+            data_raw,
+            raw,
+        ),
+    )
+
+    user_hk = stable_hash("user", profile_id)
+    conn.execute(
+        "INSERT OR IGNORE INTO hub_user VALUES (?, ?, ?, ?)",
+        (user_hk, profile_id, load_dts, "meetingchallenge:User/get-user-info"),
+    )
+    roles = data.get("roles") if "roles" in data else None
+    conn.execute(
+        """
+        INSERT OR IGNORE INTO sat_user_profile (
+            user_hk, load_dts, hashdiff, record_source,
+            username, name, surname, email, phone, birth_day, city, about,
+            horoscope, vocation, conversation_id, roles_json, is_blocked,
+            show_birth_day, show_city, show_event, show_vocation,
+            user_name_color, picture_url, raw_json
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            user_hk,
+            load_dts,
+            stable_hash("user_profile", data_raw),
+            "meetingchallenge:User/get-user-info",
+            data.get("username"),
+            data.get("name"),
+            data.get("surname"),
+            data.get("email"),
+            data.get("phone"),
+            data.get("birthDay"),
+            data.get("city"),
+            data.get("about"),
+            data.get("horoscope"),
+            data.get("vocation"),
+            None if data.get("conversationId") is None else str(data.get("conversationId")),
+            json_text(roles) if roles is not None else None,
+            bool_int(data.get("isBlocked")),
+            bool_int(data.get("showBirthDay")),
+            bool_int(data.get("showCity")),
+            bool_int(data.get("showEvent")),
+            bool_int(data.get("showVocation")),
+            None,
+            data.get("pictureUrl"),
+            raw,
+        ),
+    )
+    return True
+
+
 def insert_post(conn: sqlite3.Connection, post: dict[str, Any], load_dts: str) -> None:
     post_id = int_or_none(post.get("id"))
     if post_id is None:
@@ -529,14 +659,21 @@ def insert_post(conn: sqlite3.Connection, post: dict[str, Any], load_dts: str) -
         user_hk = stable_hash("user", user_id)
         conn.execute("INSERT OR IGNORE INTO hub_user VALUES (?, ?, ?, ?)", (user_hk, user_id, load_dts, "meetingchallenge:Post/get-posts-v2"))
         conn.execute(
-            "INSERT OR IGNORE INTO sat_user_profile VALUES (?, ?, ?, ?, ?, ?)",
+            """
+            INSERT OR IGNORE INTO sat_user_profile (
+                user_hk, load_dts, hashdiff, record_source,
+                username, user_name_color, picture_url, raw_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
             (
                 user_hk,
                 load_dts,
                 stable_hash(post.get("userName"), post.get("userNameColor"), post.get("pictureUrl")),
+                "meetingchallenge:Post/get-posts-v2",
                 post.get("userName"),
                 post.get("userNameColor"),
                 post.get("pictureUrl"),
+                json_text({"userName": post.get("userName"), "userNameColor": post.get("userNameColor"), "pictureUrl": post.get("pictureUrl")}),
             ),
         )
         conn.execute(
@@ -591,8 +728,22 @@ def insert_post(conn: sqlite3.Connection, post: dict[str, Any], load_dts: str) -
         mentioned_user_hk = stable_hash("user", mentioned_user_id)
         conn.execute("INSERT OR IGNORE INTO hub_user VALUES (?, ?, ?, ?)", (mentioned_user_hk, mentioned_user_id, load_dts, "meetingchallenge:Post/mentionList"))
         conn.execute(
-            "INSERT OR IGNORE INTO sat_user_profile VALUES (?, ?, ?, ?, ?, ?)",
-            (mentioned_user_hk, load_dts, stable_hash(mention.get("username"), "", mention.get("pictureUrl")), mention.get("username"), "", mention.get("pictureUrl")),
+            """
+            INSERT OR IGNORE INTO sat_user_profile (
+                user_hk, load_dts, hashdiff, record_source,
+                username, user_name_color, picture_url, raw_json
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                mentioned_user_hk,
+                load_dts,
+                stable_hash(mention.get("username"), "", mention.get("pictureUrl")),
+                "meetingchallenge:Post/mentionList",
+                mention.get("username"),
+                "",
+                mention.get("pictureUrl"),
+                mention_raw,
+            ),
         )
         conn.execute(
             "INSERT OR REPLACE INTO post_user_mentions VALUES (?, ?, ?, ?, ?)",
@@ -682,6 +833,8 @@ def create_indexes_and_views(conn: sqlite3.Connection) -> None:
         CREATE INDEX IF NOT EXISTS idx_raw_posts_channel ON raw_posts(source_channel_id, create_date);
         CREATE INDEX IF NOT EXISTS idx_raw_posts_user ON raw_posts(user_id, create_date);
         CREATE INDEX IF NOT EXISTS idx_raw_posts_reply ON raw_posts(reply_to_post_id);
+        CREATE INDEX IF NOT EXISTS idx_raw_user_profiles_id ON raw_user_profiles(profile_id, fetched_at);
+        CREATE INDEX IF NOT EXISTS idx_sat_user_profile_source ON sat_user_profile(record_source, load_dts);
         CREATE INDEX IF NOT EXISTS idx_post_emojis_emoji ON post_emojis(emoji_key, emoji_id);
         CREATE INDEX IF NOT EXISTS idx_mentions_user ON post_user_mentions(user_id);
         CREATE INDEX IF NOT EXISTS idx_event_mentions_event ON post_event_mentions(event_id);
@@ -744,6 +897,42 @@ def create_indexes_and_views(conn: sqlite3.Connection) -> None:
         WHERE user_id IS NOT NULL
         GROUP BY user_id, username
         ORDER BY post_count DESC;
+
+        CREATE VIEW v_user_profiles AS
+        SELECT
+            h.user_id,
+            p.load_dts,
+            p.username,
+            p.name,
+            p.surname,
+            p.email,
+            p.phone,
+            p.birth_day,
+            p.city,
+            p.about,
+            p.horoscope,
+            p.vocation,
+            p.conversation_id,
+            p.roles_json,
+            p.is_blocked,
+            p.show_birth_day,
+            p.show_city,
+            p.show_event,
+            p.show_vocation,
+            p.picture_url,
+            p.raw_json
+        FROM (
+            SELECT
+                sat.*,
+                ROW_NUMBER() OVER (
+                    PARTITION BY sat.user_hk
+                    ORDER BY sat.load_dts DESC, sat.hashdiff DESC
+                ) AS profile_rank
+            FROM sat_user_profile AS sat
+            WHERE sat.record_source = 'meetingchallenge:User/get-user-info'
+        ) AS p
+        JOIN hub_user AS h ON h.user_hk = p.user_hk
+        WHERE p.profile_rank = 1;
 
         CREATE VIEW v_emoji_counts AS
         SELECT
@@ -849,12 +1038,19 @@ def build(args: argparse.Namespace) -> None:
     if sqlite_path.exists():
         sqlite_path.unlink()
 
-    shutil.copy2(args.posts, raw_dir / "emsi_posts_all.jsonl")
-    shutil.copy2(args.channels, raw_dir / "emsi_channels_full.json")
+    posts_raw_path = raw_dir / "emsi_posts_all.jsonl"
+    posts_gzip_path = raw_dir / "emsi_posts_all.jsonl.gz"
+    if args.posts.suffix == ".gz":
+        copy_if_different(args.posts, posts_gzip_path)
+    else:
+        copy_if_different(args.posts, posts_raw_path)
+        with args.posts.open("rb") as src, gzip.open(posts_gzip_path, "wb", compresslevel=6) as dst:
+            shutil.copyfileobj(src, dst)
+    copy_if_different(args.channels, raw_dir / "emsi_channels_full.json")
     if args.crawl_summary.exists():
-        shutil.copy2(args.crawl_summary, raw_dir / "emsi_crawl_summary.json")
-    with args.posts.open("rb") as src, gzip.open(raw_dir / "emsi_posts_all.jsonl.gz", "wb", compresslevel=6) as dst:
-        shutil.copyfileobj(src, dst)
+        copy_if_different(args.crawl_summary, raw_dir / "emsi_crawl_summary.json")
+    if args.profiles is not None and args.profiles.exists():
+        copy_if_different(args.profiles, raw_dir / "emsi_profiles_all.jsonl.gz" if args.profiles.suffix == ".gz" else raw_dir / "emsi_profiles_all.jsonl")
 
     load_dts = now_utc()
     channels_payload = json.loads(args.channels.read_text(encoding="utf-8"))
@@ -866,6 +1062,18 @@ def build(args: argparse.Namespace) -> None:
         insert_channels(conn, channels_payload, load_dts)
         for key, value in crawl_summary.items():
             conn.execute("INSERT OR REPLACE INTO raw_crawl_summary VALUES (?, ?)", (key, json_text(value)))
+
+        profile_count = 0
+        profile_field_names: set[str] = set()
+        if args.profiles is not None and args.profiles.exists():
+            with conn:
+                for profile in iter_profile_records(args.profiles):
+                    data = ((profile.get("response") or {}).get("data") or {})
+                    if isinstance(data, dict):
+                        profile_field_names.update(str(key) for key in data)
+                    if insert_profile(conn, profile, load_dts):
+                        profile_count += 1
+            print(f"inserted_profiles={profile_count}", flush=True)
 
         count = 0
         with conn:
@@ -891,10 +1099,17 @@ def build(args: argparse.Namespace) -> None:
             "users": conn.execute("SELECT COUNT(*) FROM hub_user").fetchone()[0],
             "events": conn.execute("SELECT COUNT(*) FROM hub_event").fetchone()[0],
             "emojis": conn.execute("SELECT COUNT(*) FROM hub_emoji").fetchone()[0],
+            "profiles": conn.execute("SELECT COUNT(*) FROM raw_user_profiles").fetchone()[0],
+            "profile_fields": len(profile_field_names),
+            "profile_satellite_rows": conn.execute("SELECT COUNT(*) FROM sat_user_profile WHERE record_source = 'meetingchallenge:User/get-user-info'").fetchone()[0],
             "built_at": load_dts,
         }
         (output_dir / "manifest.json").write_text(json_text(stats) + "\n", encoding="utf-8")
         write_readme(output_dir, stats)
+        sqlite_path.chmod(0o600)
+        profile_archive = raw_dir / "emsi_profiles_all.jsonl.gz"
+        if profile_archive.exists():
+            profile_archive.chmod(0o600)
         print(json.dumps(stats, ensure_ascii=False, indent=2))
     finally:
         conn.close()
@@ -905,6 +1120,7 @@ def main() -> None:
     parser.add_argument("--posts", type=Path, default=DEFAULT_POSTS)
     parser.add_argument("--channels", type=Path, default=DEFAULT_CHANNELS)
     parser.add_argument("--crawl-summary", type=Path, default=DEFAULT_CRAWL_SUMMARY)
+    parser.add_argument("--profiles", type=Path, default=DEFAULT_PROFILES)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     args = parser.parse_args()
     build(args)
